@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" class="notranslate" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 6 Mastery Test - EtP3</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; padding: 15px; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-top: 10px solid #8e44ad; }
+        .header-box { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #ddd; text-align: center; }
+        .section-block { margin-bottom: 30px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fff; }
+        .section-title { background: #8e44ad; color: white; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: bold; }
+        .word-bank { background: #f3e5f5; padding: 12px; border: 2px dashed #9b59b6; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: bold; color: #4a148c; }
+        .q-item { margin-bottom: 15px; padding: 10px; border-bottom: 1px solid #f9f9f9; }
+        .options { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+        @media (min-width: 600px) { .options { grid-template-columns: 1fr 1fr; } }
+        .opt-item { background: #fdfdfd; padding: 12px; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; display: flex; align-items: center; font-size: 0.95em; }
+        input[type="text"] { padding: 12px; border: 2px solid #ddd; border-radius: 6px; width: 100%; box-sizing: border-box; font-size: 16px; }
+        #submit-btn { width: 100%; padding: 18px; background: #27ae60; color: white; border: none; border-radius: 10px; font-size: 1.3em; font-weight: bold; cursor: pointer; }
+        #result-display { display: none; margin-top: 20px; padding: 30px; text-align: center; border: 6px double #27ae60; border-radius: 20px; background: #f0fff4; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="container">
+    <div class="header-box" id="input-header">
+        <h2 style="margin:0;">Enter the Portal 3 - Unit 6 Test</h2>
+        <div style="margin-top:15px;">
+            <input type="text" id="studentName" placeholder="Teljes név" style="margin-bottom:10px;"><br>
+            <input type="text" id="studentClass" placeholder="Osztály">
+        </div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <button id="submit-btn" onclick="evaluateTest()">TESZT BEFEJEZÉSE</button>
+
+    <div id="result-display">
+        <h2 style="color:#27ae60;">EREDMÉNY</h2>
+        <h3 id="res-id"></h3>
+        <div id="res-percent" style="font-size: 4em; font-weight: bold; color: #27ae60;"></div>
+        <p id="res-score" style="font-size: 1.5em;"></p>
+        <p id="res-time" style="color: #7f8c8d;"></p>
+        <div style="color: #c0392b; font-weight: bold; border: 2px solid #c0392b; padding: 10px; margin-top: 20px; display: inline-block;">KÉSZÍTS KÉPERNYŐFOTÓT!</div>
+    </div>
+</div>
+
+<script>
+const sections = [
+    {
+        id: "A",
+        title: "Vocabulary A - Match the words to form phrases",
+        questions: [
+            { q: "1. mountain", o: ["range", "sign", "crossing", "parking"], a: "range" },
+            { q: "2. stop", o: ["sign", "range", "crossing", "parking"], a: "sign" },
+            { q: "3. no", o: ["parking", "range", "crossing", "sign"], a: "parking" },
+            { q: "4. petrol", o: ["station", "office", "centre", "crossing"], a: "station" },
+            { q: "5. pedestrian", o: ["crossing", "station", "office", "centre"], a: "crossing" },
+            { q: "6. city", o: ["centre", "station", "office", "crossing"], a: "centre" },
+            { q: "7. post", o: ["office", "station", "centre", "crossing"], a: "office" }
+        ],
+        type: "mc"
+    },
+    {
+        id: "B",
+        title: "Vocabulary B - Circle the correct options",
+        questions: [
+            { q: "The __________ of the city is two million.", o: ["population", "species"], a: "population" },
+            { q: "Asia is the biggest __________ in the world.", o: ["continent", "castle"], a: "continent" },
+            { q: "He doesn't live in a small house. It's __________.", o: ["huge", "office"], a: "huge" },
+            { q: "It's a __________ day for a picnic.", o: ["lovely", "nearly"], a: "lovely" },
+            { q: "He couldn't __________ the letter because he didn't have stamps.", o: ["post", "book"], a: "post" },
+            { q: "To get to the stadium, go through the __________.", o: ["tunnel", "main"], a: "tunnel" },
+            { q: "The ancient ruins were __________.", o: ["brilliant", "possible"], a: "brilliant" },
+            { q: "Can I __________ your pen?", o: ["borrow", "cost"], a: "borrow" }
+        ],
+        type: "mc"
+    },
+    {
+        id: "C",
+        title: "Vocabulary C - Complete with the words in the box",
+        bank: "chemist's | favour | market | newsagent's | official | penguins | walk",
+        questions: [
+            { q: "James wanted to buy some medicine, so he went to the __________.", a: "chemist's" },
+            { q: "They have wings, but __________ can't fly.", a: "penguins" },
+            { q: "Danny went to the __________ to get a magazine.", a: "newsagent's" },
+            { q: "I want to ask for a(n) __________. Can you help me?", a: "favour" },
+            { q: "What is the __________ language of Scotland?", a: "official" },
+            { q: "The stadium isn't far. It's only a ten-minute __________.", a: "walk" },
+            { q: "We buy our vegetables from the farmer's __________.", a: "market" }
+        ],
+        type: "text"
+    },
+    {
+        id: "E",
+        title: "Grammar E - Complete with the correct form of the adjectives",
+        questions: [
+            { q: "England is __________ (big) than Hungary.", a: "bigger" },
+            { q: "Harry is the __________ (popular) kid in the school.", a: "most popular" },
+            { q: "Chemistry is the __________ (bad) subject for me.", a: "worst" },
+            { q: "The underground is the __________ (fast) means of transport.", a: "fastest" },
+            { q: "The florist's is as __________ (busy) as the chemist's.", a: "busy" },
+            { q: "What is the __________ (long) river in Europe?", a: "longest" }
+        ],
+        type: "text"
+    },
+    {
+        id: "F",
+        title: "Grammar F - Choose a, b, or c",
+        questions: [
+            { q: "You have to go __________ the train station and turn left.", o: ["past", "from", "in front"], a: "past" },
+            { q: "How can I get __________ the library to the stadium?", o: ["from", "towards", "into"], a: "from" },
+            { q: "The florist's is __________ the supermarket and the bank.", o: ["between", "in front of", "behind"], a: "between" },
+            { q: "When they opened the box, a cat jumped __________ it.", o: ["out of", "down", "past"], a: "out of" },
+            { q: "The horse started running __________ me.", o: ["towards", "down", "through"], a: "towards" },
+            { q: "Be careful. There's a car __________ you.", o: ["behind", "between", "next"], a: "behind" },
+            { q: "You can't park __________ of the hotel.", o: ["in front", "behind", "opposite"], a: "in front" }
+        ],
+        type: "mc"
+    }
+];
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function render() {
+    const container = document.getElementById('quiz-container');
+    let displaySections = [...sections];
+    shuffle(displaySections);
+
+    displaySections.forEach((sec, sIdx) => {
+        const block = document.createElement('div');
+        block.className = 'section-block';
+        let html = `<div class="section-title">${sec.title}</div>`;
+        if(sec.bank) html += `<div class="word-bank">WORDS: ${sec.bank}</div>`;
+
+        sec.questions.forEach((quest, qIdx) => {
+            html += `<div class="q-item"><strong>${qIdx+1}. ${quest.q}</strong><br>`;
+            if(sec.type === 'mc') {
+                html += `<div class="options">`;
+                let opts = [...quest.o]; shuffle(opts);
+                opts.forEach(o => {
+                    html += `<label class="opt-item"><input type="radio" name="sec${sec.id}_q${qIdx}" value="${o}"> ${o}</label>`;
+                });
+                html += `</div>`;
+            } else {
+                html += `<input type="text" id="sec${sec.id}_q${qIdx}" placeholder="Answer...">`;
+            }
+            html += `</div>`;
+        });
+        block.innerHTML = html;
+        container.appendChild(block);
+    });
+}
+
+function evaluateTest() {
+    const name = document.getElementById('studentName').value.trim();
+    if(!name) { alert("Add meg a neved!"); return; }
+
+    let score = 0; let total = 0;
+    sections.forEach(sec => {
+        sec.questions.forEach((quest, qIdx) => {
+            total++;
+            if(sec.type === 'mc') {
+                const sel = document.querySelector(`input[name="sec${sec.id}_q${qIdx}"]:checked`);
+                if(sel && sel.value === quest.a) score++;
+            } else {
+                const val = document.getElementById(`sec${sec.id}_q${qIdx}`).value.trim().toLowerCase();
+                if(val === quest.a.toLowerCase()) score++;
+            }
+        });
+    });
+
+    const percent = Math.round((score / total) * 100);
+    document.getElementById('input-header').style.display = "none";
+    document.getElementById('quiz-container').style.display = "none";
+    document.getElementById('submit-btn').style.display = "none";
+    document.getElementById('result-display').style.display = "block";
+    document.getElementById('res-id').innerText = name + " (" + document.getElementById('studentClass').value + ")";
+    document.getElementById('res-percent').innerText = percent + "%";
+    document.getElementById('res-score').innerText = score + " / " + total + " pont";
+    document.getElementById('res-time').innerText = new Date().toLocaleString('hu-HU');
+    window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
